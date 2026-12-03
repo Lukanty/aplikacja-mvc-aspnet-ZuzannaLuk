@@ -1,0 +1,121 @@
+
+@model IEnumerable<App.Models.Wypozyczenia>
+
+@{
+    ViewData["Title"] = "Wypożyczenia";
+    var czyBibliotekarz = ViewData["CzyBibliotekarz"] as bool? ?? false;
+}
+
+<h1>@(czyBibliotekarz ? "Aktywne wypożyczenia" : "Moje wypożyczenia")</h1>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (czyBibliotekarz)
+{
+    <p>
+        <a asp-action="Create">Dodaj nowe wypożyczenie</a>
+    </p>
+}
+
+@if (!Model.Any())
+{
+    <p>Brak aktywnych wypożyczeń.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Tytuł</th>
+                <th>Autor</th>
+                @if (czyBibliotekarz)
+                {
+                    <th>Sygnatura</th>
+                    <th>Czytelnik</th>
+                }
+                <th>Data wypożyczenia</th>
+                <th>Termin zwrotu</th>
+                <th>Status</th>
+                <th>Akcje</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model)
+        {
+            var termin = item.TerminZwrotu;
+            var przeterminowane = termin < DateTime.Now;
+
+            <tr>
+                <td>@item.Egzemplarz?.Ksiazka?.Tytul</td>
+                <td>
+                    @item.Egzemplarz?.Ksiazka?.Autor?.Imie
+                    @item.Egzemplarz?.Ksiazka?.Autor?.Nazwisko
+                </td>
+                <td>@item.Egzemplarz?.Sygnatura</td>
+
+                @if (czyBibliotekarz)
+                {
+                    <td>@item.User?.Email</td>
+                }
+
+                <td>@item.DataWypozyczenia.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@termin.ToString("dd.MM.yyyy")</td>
+
+                <td>
+                    @if (przeterminowane)
+                    {
+                        <span class="text-danger">Po terminie</span>
+                    }
+                    else
+                    {
+                        <span class="text-success">W terminie</span>
+                    }
+                </td>
+
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id">
+                        Details
+                    </a>
+
+                    @if (czyBibliotekarz)
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.Id">
+                            Edit
+                        </a>
+
+                        <a asp-action="Delete" asp-route-id="@item.Id">
+                            Delete
+                        </a>
+                    }
+                    else
+                    {
+                        <form asp-action="Zwrot"
+                              asp-route-id="@item.Id"
+                              method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-primary">
+                                Zwróć
+                            </button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<p>
+    <a asp-controller="Ksiazka" asp-action="Index">
+        Wróć do katalogu
+    </a>
+</p>

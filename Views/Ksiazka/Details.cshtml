@@ -1,0 +1,121 @@
+@model App.Models.Ksiazka
+
+@{
+    ViewData["Title"] = "Details";
+}
+
+<h1>Szczegóły</h1>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<div>
+    <h4>Książki</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Tytul)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Tytul)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.RokWydania)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.RokWydania)
+        </dd>
+    </dl>
+    <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.LiczbaStron)
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.LiczbaStron)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Gatunek)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Gatunek)
+        </dd>
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Jezyk)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Jezyk)
+        </dd>
+    </dl>
+    @if (User.IsInRole("Bibliotekarz") == true)
+    {
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.AutorId)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.AutorId)
+        </dd>
+    }
+    </dl>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Autor)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Autor.Imie)
+            @Html.DisplayFor(model => model.Autor.Nazwisko)
+        </dd>
+    </dl>
+
+    <dt class="col-sm-2">
+        Liczba egzemplarzy
+    </dt>
+        <dd class="col-sm-10">
+        @Model.IloscEgzemplarzy
+    </dd>
+
+    <dt class="col-sm-2">
+        Dostępność
+    </dt>
+        <dd class="col-sm-10">
+            @if (Model.CzyDostepna)
+            {
+                <span class="text-success">Dostępna</span>
+            }
+            else
+            {
+                <span class="text-danger">Niedostępna</span>
+            }
+    </dd>
+</div>
+
+@if (User.Identity?.IsAuthenticated == true && Model.CzyDostepna)
+{
+    <form asp-controller="Wypozyczenia"
+          asp-action="Wypozycz"
+          asp-route-id="@Model.Id"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <button type="submit" class="btn btn-primary">
+            Wypożycz
+        </button>
+    </form>
+}
+else if (!Model.CzyDostepna)
+{
+    <p class="text-danger">Brak dostępnych egzemplarzy.</p>
+}
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

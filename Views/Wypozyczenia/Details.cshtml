@@ -1,0 +1,62 @@
+
+@model App.Models.Wypozyczenia
+
+@{
+    ViewData["Title"] = "Szczegóły wypożyczenia";
+}
+
+<h1>Szczegóły wypożyczenia</h1>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Tytuł książki</dt>
+    <dd class="col-sm-9">@Model.Egzemplarz?.Ksiazka?.Tytul</dd>
+
+    <dt class="col-sm-3">Autor</dt>
+    <dd class="col-sm-9">
+        @Model.Egzemplarz?.Ksiazka?.Autor?.Imie
+        @Model.Egzemplarz?.Ksiazka?.Autor?.Nazwisko
+    </dd>
+
+    <dt class="col-sm-3">Sygnatura</dt>
+    <dd class="col-sm-9">@Model.Egzemplarz?.Sygnatura</dd>
+
+    <dt class="col-sm-3">Czytelnik</dt>
+    <dd class="col-sm-9">@Model.User?.Email</dd>
+
+    <dt class="col-sm-3">Data wypożyczenia</dt>
+    <dd class="col-sm-9">
+        @Model.DataWypozyczenia.ToString("dd.MM.yyyy HH:mm")
+    </dd>
+
+    <dt class="col-sm-3">Termin zwrotu</dt>
+    <dd class="col-sm-9">
+        @Model.TerminZwrotu.ToString("dd.MM.yyyy")
+    </dd>
+
+    <dt class="col-sm-3">Data zwrotu</dt>
+    <dd class="col-sm-9">
+        @(Model.DataZwrotu?.ToString("dd.MM.yyyy HH:mm") ?? "Jeszcze nie zwrócono")
+    </dd>
+
+    <dt class="col-sm-3">Status</dt>
+    <dd class="col-sm-9">
+        @if (Model.DataZwrotu != null)
+        {
+            <span class="text-success">Zwrócona</span>
+        }
+        else if (Model.TerminZwrotu < DateTime.Now)
+        {
+            <span class="text-danger">Po terminie</span>
+        }
+        else
+        {
+            <span class="text-success">W terminie</span>
+        }
+    </dd>
+</dl>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Powrót
+</a>

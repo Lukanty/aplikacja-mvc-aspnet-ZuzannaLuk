@@ -1,0 +1,37 @@
+
+@model App.Models.Wypozyczenia
+
+@{
+    ViewData["Title"] = "Dodaj wypożyczenie";
+}
+
+<h1>Dodaj wypożyczenie</h1>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="form-group mb-3">
+        <label>Użytkownik</label>
+        <select name="userId" asp-items="ViewBag.UserId"
+                class="form-control">
+            <option value="">Wybierz użytkownika</option>
+        </select>
+    </div>
+
+    <div class="form-group mb-3">
+        <label>Egzemplarz</label>
+        <select name="egzemplarzId"
+                asp-items="ViewBag.EgzemplarzId"
+                class="form-control">
+            <option value="">Wybierz egzemplarz</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Dodaj</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>

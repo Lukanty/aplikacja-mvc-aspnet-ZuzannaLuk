@@ -1,0 +1,36 @@
+
+@model App.Models.Wypozyczenia
+
+@{
+    ViewData["Title"] = "Usuń wypożyczenie";
+}
+
+<h1>Usuń wypożyczenie</h1>
+
+<h4>Czy na pewno chcesz usunąć to wypożyczenie?</h4>
+
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-3">Książka</dt>
+    <dd class="col-sm-9">@Model.Egzemplarz?.Ksiazka?.Tytul</dd>
+
+    <dt class="col-sm-3">Czytelnik</dt>
+    <dd class="col-sm-9">@Model.User?.Email</dd>
+
+    <dt class="col-sm-3">Sygnatura</dt>
+    <dd class="col-sm-9">@Model.Egzemplarz?.Sygnatura</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">
+        Usuń
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Anuluj
+    </a>
+</form>

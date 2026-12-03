@@ -1,0 +1,53 @@
+
+@model App.Models.Wypozyczenia
+
+@{
+    ViewData["Title"] = "Edytuj wypożyczenie";
+}
+
+<h1>Edytuj wypożyczenie</h1>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="id" value="@Model.Id" />
+
+    <div class="form-group mb-3">
+        <label>Użytkownik</label>
+        <select name="userId" asp-items="ViewBag.UserId"
+                class="form-control">
+        </select>
+    </div>
+
+    <div class="form-group mb-3">
+        <label>Egzemplarz</label>
+        <select name="egzemplarzId"
+                asp-items="ViewBag.EgzemplarzId"
+                class="form-control">
+        </select>
+    </div>
+
+    <div class="form-group mb-3">
+        <label>Data wypożyczenia</label>
+        <input type="datetime-local"
+               name="dataWypozyczenia"
+               value="@Model.DataWypozyczenia.ToString("yyyy-MM-ddTHH:mm")"
+               class="form-control" />
+    </div>
+
+    <div class="form-group mb-3">
+        <label>Data zwrotu</label>
+        <input type="datetime-local"
+               name="dataZwrotu"
+               value="@Model.DataZwrotu?.ToString("yyyy-MM-ddTHH:mm")"
+               class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Zapisz</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>

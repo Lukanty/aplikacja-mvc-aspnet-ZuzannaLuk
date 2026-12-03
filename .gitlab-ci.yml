@@ -1,0 +1,35 @@
+stages:
+  - build
+  - docker
+
+variables:
+  DOCKER_HOST: "tcp://docker:2375"  # Wymagane dla Docker-in-Docker (DinD)
+  DOCKER_TLS_CERTDIR: ""
+
+build:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  script:
+    - dotnet restore
+    - dotnet build --no-restore -c Release
+
+docker:
+  stage: docker
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    # Fixed local image name: it never leaves this job's DinD service, and the
+    # repo name (CI_PROJECT_NAME) may break Docker's naming rules (e.g. uppercase).
+    - docker build -t app:$CI_COMMIT_SHORT_SHA .
+    - docker run -d --name smoke-test -p 8080:8080 app:$CI_COMMIT_SHORT_SHA
+    - apk add --no-cache curl
+    - |
+      ok=0
+      for i in $(seq 1 30); do
+        if curl -sf http://docker:8080/ > /dev/null; then ok=1; break; fi
+        sleep 1
+      done
+      docker logs smoke-test
+      docker stop smoke-test
+      if [ "$ok" != "1" ]; then echo "Container never responded"; exit 1; fi

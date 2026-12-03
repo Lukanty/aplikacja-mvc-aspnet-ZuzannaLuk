@@ -1,0 +1,63 @@
+@model App.Models.Ksiazka
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Utwórz</h1>
+
+<h4>Książke</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="Tytul" class="control-label"></label>
+                <input asp-for="Tytul" class="form-control" />
+                <span asp-validation-for="Tytul" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="RokWydania" class="control-label"></label>
+                <input asp-for="RokWydania" class="form-control" />
+                <span asp-validation-for="RokWydania" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="LiczbaStron" class="control-label"></label>
+                <input asp-for="LiczbaStron" class="form-control" />
+                <span asp-validation-for="LiczbaStron" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Gatunek" class="control-label"></label>
+                <input asp-for="Gatunek" class="form-control" />
+                <span asp-validation-for="Gatunek" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Jezyk" class="control-label"></label>
+                <input asp-for="Jezyk" class="form-control" />
+                <span asp-validation-for="Jezyk" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="AutorId" class="control-label"></label>
+                <select asp-for="AutorId" asp-items="ViewBag.AutorId" class="form-control">
+                    <option value="">-- Wybierz autora --</option>
+                </select>
+                <span asp-validation-for="AutorId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
